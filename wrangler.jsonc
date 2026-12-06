@@ -1,0 +1,15 @@
+// calz88.co.uk: a static site served by the "calz88" Cloudflare Worker.
+// Cloudflare Workers Builds deploys this on every push to main.
+{
+  "name": "calz88",
+  "compatibility_date": "2026-11-17",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "calz88.co.uk", "custom_domain": true },
+    { "pattern": "www.calz88.co.uk", "custom_domain": true }
+  ]
+}

@@ -1,0 +1,28 @@
+/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https://i.ytimg.com https://i.vimeocdn.com https://northframe.calz88.co.uk; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; media-src 'self'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  X-Frame-Options: DENY
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# CalzOS sets its own Content-Security-Policy in calzos/index.html (it needs
+# Open-Meteo and TheSportsDB for widgets, and blob:/https: images for user photos)
+/calzos/
+  ! Content-Security-Policy
+/calzos/*
+  ! Content-Security-Policy
+/calzos/js/*
+  Cache-Control: public, max-age=300, must-revalidate
+/calzos/css/*
+  Cache-Control: public, max-age=300, must-revalidate
+/*.webp
+  Cache-Control: public, max-age=2592000
+/*.jpg
+  Cache-Control: public, max-age=2592000
+/*.svg
+  Cache-Control: public, max-age=2592000
+/*.mp4
+  Cache-Control: public, max-age=2592000

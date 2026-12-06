@@ -1,0 +1,14 @@
+{
+  "name": "CalzOS",
+  "short_name": "CalzOS",
+  "description": "Advert-free, customisable smart TV home screen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0c0f",
+  "theme_color": "#0b0c0f",
+  "icons": [
+    { "src": "assets/calzos-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

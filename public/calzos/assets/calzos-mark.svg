@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 140 164" width="140" height="164">
+<title>CalzOS</title>
+<rect x="-22" y="-22" width="140" height="164" rx="34" fill="#0b0c0f"/>
+<path d="M72 10H40A30 30 0 0 0 10 40V80A30 30 0 0 0 40 110H86" fill="none" stroke="#f4f6f8" stroke-width="20" stroke-linejoin="round"/>
+<circle cx="86" cy="10" r="12.4" fill="#22d3ee"/>
+</svg>

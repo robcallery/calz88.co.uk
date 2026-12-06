@@ -1,0 +1,11 @@
+# Northframe moved to its own subdomain: keep old links working
+/northframe https://northframe.calz88.co.uk/ 301
+/northframe/* https://northframe.calz88.co.uk/:splat 301
+/aerial https://northframe.calz88.co.uk/ 301
+/drone https://northframe.calz88.co.uk/ 301
+
+# Short link
+/web /digital/ 301
+
+# CalzOS short link
+/tv /calzos/ 302
