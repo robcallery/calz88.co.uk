@@ -1,0 +1,53 @@
+{
+  "_readme": "Projects shown on the Calz88 hub (calz88.co.uk/projects/). These are personal and creative projects across all interests. 'area' must be a key in 'areas'. Links can be relative (/digital/) or full URLs.",
+  "areas": {
+    "web": "Web & code",
+    "travel": "Travel writing",
+    "photo": "Photography",
+    "brand": "Brands"
+  },
+  "projects": [
+    {
+      "title": "callery.co.uk",
+      "area": "travel",
+      "summary": "My personal site: travel guides, the Beer Passport and interactive experiments.",
+      "url": "https://callery.co.uk",
+      "linkLabel": "Visit callery.co.uk"
+    },
+    {
+      "title": "Beer Passport",
+      "area": "web",
+      "summary": "An interactive feature on callery.co.uk. EDIT: one line on what it does.",
+      "url": "https://callery.co.uk",
+      "linkLabel": "Try it on callery.co.uk"
+    },
+    {
+      "title": "Travel guides",
+      "area": "travel",
+      "summary": "Destination guides written and built for reading on the go. EDIT: name a few destinations.",
+      "url": "https://callery.co.uk",
+      "linkLabel": "Read the guides"
+    },
+    {
+      "title": "Calz88 Digital",
+      "area": "brand",
+      "summary": "Websites and digital work for small businesses, venues and independent organisations.",
+      "url": "/digital/",
+      "linkLabel": "Go to Calz88 Digital"
+    },
+    {
+      "title": "Northframe Aerial",
+      "area": "brand",
+      "summary": "Aerial photography and video for property, hospitality and landscape, based in Yorkshire.",
+      "url": "/northframe/",
+      "linkLabel": "Go to Northframe Aerial"
+    },
+    {
+      "title": "This site",
+      "area": "web",
+      "summary": "A static site on Cloudflare Pages that hosts three brands with separate styles, data and enquiry routing.",
+      "url": "/about/",
+      "linkLabel": "How it’s built"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "media/work/callery-beer-passport.jpg": {
+    "width": 1348,
+    "height": 926,
+    "variants": [
+      {
+        "file": "media/work/callery-beer-passport-800.webp",
+        "w": 800
+      },
+      {
+        "file": "media/work/callery-beer-passport-1348.webp",
+        "w": 1348
+      }
+    ]
+  },
+  "media/work/callery-interactive-calfax.jpg": {
+    "width": 1363,
+    "height": 936,
+    "variants": [
+      {
+        "file": "media/work/callery-interactive-calfax-800.webp",
+        "w": 800
+      },
+      {
+        "file": "media/work/callery-interactive-calfax-1363.webp",
+        "w": 1363
+      }
+    ]
+  },
+  "media/work/callery-travel-guides.jpg": {
+    "width": 1348,
+    "height": 926,
+    "variants": [
+      {
+        "file": "media/work/callery-travel-guides-800.webp",
+        "w": 800
+      },
+      {
+        "file": "media/work/callery-travel-guides-1348.webp",
+        "w": 1348
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "_readme": "Calz88 Digital portfolio. Add a project by copying an entry. 'categories' must use keys from 'categoryLabels'. Set 'placeholder' to false once 'image' is a real screenshot. 'kind' is shown on the card (e.g. 'Personal project', 'Client project'). Only list client work you have permission to show.",
+  "categoryLabels": {
+    "websites": "Websites",
+    "interactive": "Interactive",
+    "travel": "Travel & guides",
+    "hospitality": "Hospitality"
+  },
+  "projects": [
+    {
+      "slug": "callery-travel-guides",
+      "title": "Travel Guides",
+      "kind": "Personal project",
+      "summary": "An interactive bookshelf of destination guides, featuring searchable destinations, illustrated scenery and a distinctive travel-inspired interface.",
+      "categories": [
+        "travel",
+        "websites"
+      ],
+      "url": "https://callery.co.uk/travel-guides/",
+      "linkLabel": "View Travel Guides",
+      "image": "media/work/callery-travel-guides.jpg",
+      "imageAlt": "The callery.co.uk Travel Guides page: an illustrated wooden bookshelf of guide books for regions and countries, with a destination search box, beside a window looking out over a sunny harbour in Málaga.",
+      "placeholder": false,
+      "highlights": []
+    },
+    {
+      "slug": "beer-passport",
+      "title": "Beer Passport",
+      "kind": "Personal project",
+      "summary": "An interactive digital passport featuring animated page turns, beer tasting records, brewery statistics, country indexes and milestone achievements.",
+      "categories": [
+        "interactive",
+        "hospitality"
+      ],
+      "url": "https://callery.co.uk/beer-passport/",
+      "linkLabel": "View Beer Passport",
+      "image": "media/work/callery-beer-passport.jpg",
+      "imageAlt": "The callery.co.uk Beer Passport open on a wooden bar: a contents page listing 162 beers by style beside an index of nations with beer counts per country, framed by crisp and pork scratching packets used as page-turn buttons.",
+      "placeholder": false,
+      "highlights": []
+    },
+    {
+      "slug": "interactive-features",
+      "title": "Interactive Web Features",
+      "kind": "Personal project",
+      "summary": "CALFAX, a retro teletext-inspired football information service featuring live football scores, fixtures and competition navigation.",
+      "categories": [
+        "interactive"
+      ],
+      "url": "https://callery.co.uk/var-and-firkin/world/",
+      "linkLabel": "View CALFAX",
+      "image": "media/work/callery-interactive-calfax.jpg",
+      "imageAlt": "CALFAX, a teletext-style page on callery.co.uk: blocky yellow and cyan text on black showing page P330 with Champions League fixtures and kick-off times, and red, green, yellow and cyan navigation buttons.",
+      "placeholder": false,
+      "highlights": []
+    },
+    {
+      "slug": "calz88-network",
+      "title": "calz88.co.uk",
+      "kind": "Personal project",
+      "summary": "This site: a hub with two separately branded business sections, built as a fast static site on Cloudflare Pages with no tracking.",
+      "categories": [
+        "websites"
+      ],
+      "url": "/",
+      "linkLabel": "You’re on it",
+      "image": "media/placeholders/placeholder-calz88-site.svg",
+      "imageAlt": "Placeholder for a screenshot of calz88.co.uk",
+      "placeholder": true,
+      "highlights": [
+        "Static build with reusable components",
+        "Separate branding, metadata and enquiry routing per brand"
+      ]
+    }
+  ]
+}

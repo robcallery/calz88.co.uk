@@ -1,0 +1,17 @@
+{
+  "name": "calz88-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "calz88.co.uk — the Calz88 hub, Calz88 Digital and Northframe Aerial. Static site for Cloudflare Pages.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "build:northframe": "node build.mjs --target=northframe",
+    "dev": "node build.mjs && npx wrangler pages dev dist",
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "images": "node scripts/optimise-images.mjs",
+    "placeholders": "node scripts/make-placeholders.mjs",
+    "check": "node build.mjs && node scripts/check-links.mjs dist"
+  }
+}

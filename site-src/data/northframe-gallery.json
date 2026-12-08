@@ -1,0 +1,132 @@
+{
+  "_readme": "Northframe Aerial gallery. To add work: put files in src/northframe/static/media/work/, run `npm run images` to make web-sized versions, then add an entry here. type: 'photo' | 'video' (self-hosted .mp4) | 'embed' (YouTube/Vimeo, loads only when clicked). 'categories' must use keys from 'categoryLabels'. Set 'featured' true to show on the Northframe home page. Remove placeholder entries once you have real work.",
+  "categoryLabels": {
+    "property": "Commercial & property",
+    "hospitality": "Hospitality & tourism",
+    "landscape": "Landscape",
+    "video": "Video"
+  },
+  "items": [
+    {
+      "id": "ph-estate",
+      "type": "photo",
+      "title": "Business park overview",
+      "location": "Placeholder location",
+      "categories": [
+        "property"
+      ],
+      "src": "media/placeholders/placeholder-estate.svg",
+      "alt": "Placeholder: overhead view of commercial units beside a road",
+      "placeholder": true,
+      "featured": true
+    },
+    {
+      "id": "ph-venue",
+      "type": "photo",
+      "title": "Country venue and grounds",
+      "location": "Placeholder location",
+      "categories": [
+        "hospitality"
+      ],
+      "src": "media/placeholders/placeholder-venue.svg",
+      "alt": "Placeholder: venue building with courtyard surrounded by fields",
+      "placeholder": true,
+      "featured": true
+    },
+    {
+      "id": "ph-coast",
+      "type": "photo",
+      "title": "Coastline at golden hour",
+      "location": "Placeholder location",
+      "categories": [
+        "landscape",
+        "hospitality"
+      ],
+      "src": "media/placeholders/placeholder-coast.svg",
+      "alt": "Placeholder: farmland meeting the sea along a curved shoreline",
+      "placeholder": true,
+      "featured": true
+    },
+    {
+      "id": "ph-fields",
+      "type": "photo",
+      "title": "Field patterns",
+      "location": "Placeholder location",
+      "categories": [
+        "landscape"
+      ],
+      "src": "media/placeholders/placeholder-fields.svg",
+      "alt": "Placeholder: patchwork of fields crossed by a lane",
+      "placeholder": true,
+      "featured": true
+    },
+    {
+      "id": "ph-river-video",
+      "type": "video",
+      "title": "River fly-along (video)",
+      "location": "Placeholder location",
+      "categories": [
+        "video",
+        "landscape"
+      ],
+      "src": "media/work/your-video.mp4",
+      "poster": "media/placeholders/placeholder-video-poster.svg",
+      "alt": "Placeholder: aerial video following a river through farmland",
+      "placeholder": true,
+      "featured": true
+    },
+    {
+      "id": "ph-town",
+      "type": "photo",
+      "title": "Town centre rooftops",
+      "location": "Placeholder location",
+      "categories": [
+        "property"
+      ],
+      "src": "media/placeholders/placeholder-town.svg",
+      "alt": "Placeholder: rooftops of a town centre seen from above",
+      "placeholder": true,
+      "featured": true
+    },
+    {
+      "id": "ph-moor",
+      "type": "photo",
+      "title": "Moorland contours",
+      "location": "Placeholder location",
+      "categories": [
+        "landscape"
+      ],
+      "src": "media/placeholders/placeholder-moor.svg",
+      "alt": "Placeholder: heather moorland with a track crossing it",
+      "placeholder": true,
+      "featured": false
+    },
+    {
+      "id": "ph-venue-2",
+      "type": "photo",
+      "title": "Holiday lodges",
+      "location": "Placeholder location",
+      "categories": [
+        "hospitality",
+        "property"
+      ],
+      "src": "media/placeholders/placeholder-venue-2.svg",
+      "alt": "Placeholder: guest accommodation set among trees",
+      "placeholder": true,
+      "featured": false
+    },
+    {
+      "id": "ph-coast-portrait",
+      "type": "photo",
+      "title": "Shoreline (portrait crop)",
+      "location": "Placeholder location",
+      "categories": [
+        "landscape"
+      ],
+      "src": "media/placeholders/placeholder-coast-2.svg",
+      "alt": "Placeholder: tall crop of a coastline for social media",
+      "placeholder": true,
+      "featured": false
+    }
+  ]
+}

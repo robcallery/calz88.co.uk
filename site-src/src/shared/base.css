@@ -1,0 +1,105 @@
+/* ── Shared foundation: reset, accessibility, forms, gallery mechanics ──
+   Brand look (colour, type, layout) lives in each brand's own stylesheet. */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body { margin: 0; min-height: 100vh; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+img, svg, video, picture { display: block; max-width: 100%; height: auto; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, h4, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+a { color: inherit; }
+
+/* Visible focus everywhere; brands set --focus */
+:focus-visible { outline: 3px solid var(--focus, #2ad4ec); outline-offset: 3px; border-radius: 2px; }
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  padding: .75rem 1rem; background: var(--focus, #2ad4ec); color: #000; font-weight: 700; text-decoration: none;
+  transition: top .15s;
+}
+.skip-link:focus { top: 1rem; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ── Mobile nav toggle (shared mechanics) ── */
+.nav-toggle { display: none; align-items: center; gap: .6rem; background: none; border: 0; padding: .5rem; }
+.nav-toggle-bars, .nav-toggle-bars::before, .nav-toggle-bars::after {
+  display: block; width: 22px; height: 2px; background: currentColor; position: relative; transition: transform .2s;
+}
+.nav-toggle-bars::before, .nav-toggle-bars::after { content: ""; position: absolute; left: 0; }
+.nav-toggle-bars::before { top: -7px; }
+.nav-toggle-bars::after { top: 7px; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars { background: transparent; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars::before { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars::after { transform: translateY(-7px) rotate(-45deg); }
+.site-nav ul { list-style: none; margin: 0; padding: 0; }
+
+@media (max-width: 860px) {
+  .js .nav-toggle { display: inline-flex; }
+  .js .site-nav { display: none; }
+  .js .site-nav.is-open { display: block; }
+}
+
+/* ── Placeholder marker: visible on every stand-in image ── */
+.ph-wrap { position: relative; }
+.ph-badge {
+  position: absolute; left: .6rem; bottom: .6rem; z-index: 2;
+  padding: .3rem .55rem; font: 600 .72rem/1.2 system-ui, sans-serif; letter-spacing: .02em;
+  color: #111; background: #ffd84a; border-radius: 3px; pointer-events: none;
+}
+
+/* ── Forms: shared structure; brands colour them ── */
+.form-grid { display: grid; gap: 1.1rem 1.25rem; grid-template-columns: 1fr 1fr; }
+.field { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.field-wide { grid-column: 1 / -1; }
+.field label { font-weight: 600; }
+.field .opt { font-weight: 400; opacity: .7; font-size: .9em; }
+.field .req { color: var(--req, #e05a5a); }
+.field input, .field select, .field textarea { width: 100%; padding: .75rem .85rem; border-radius: 6px; }
+.field textarea { resize: vertical; min-height: 8rem; }
+.field .hint { font-size: .88rem; opacity: .8; }
+.field [aria-invalid="true"] { border-color: var(--req, #e05a5a) !important; }
+.field .error-msg { color: var(--req, #e05a5a); font-size: .88rem; font-weight: 600; }
+.consent { flex-direction: row; align-items: flex-start; gap: .7rem; margin-top: 1.25rem; }
+.consent input { width: 1.2rem; height: 1.2rem; margin-top: .2rem; flex: none; accent-color: var(--focus); }
+.consent label { font-weight: 400; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; }
+.form-status:empty { display: none; }
+.form-status { font-weight: 600; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+/* ── Filters ── */
+.filter-bar { display: flex; flex-wrap: wrap; gap: .5rem; }
+.filter-bar button[aria-pressed="true"] { font-weight: 700; }
+[data-filter-item][hidden] { display: none !important; }
+
+/* ── Lightbox (native <dialog>) ── */
+dialog.lightbox {
+  width: min(96vw, 1400px); max-width: none; max-height: 94vh; padding: 0; border: 0;
+  background: transparent; color: #fff; overflow: visible;
+}
+dialog.lightbox::backdrop { background: rgba(5, 8, 12, .92); }
+.lightbox-inner { display: grid; gap: .75rem; }
+.lightbox-media { display: grid; place-items: center; max-height: 82vh; }
+.lightbox-media img, .lightbox-media video { max-height: 82vh; width: auto; max-width: 100%; margin: 0 auto; }
+.lightbox-media .embed { width: min(96vw, 1400px); aspect-ratio: 16 / 9; }
+.lightbox-media iframe { width: 100%; height: 100%; border: 0; }
+.lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.lightbox-bar button {
+  background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3);
+  padding: .5rem .9rem; border-radius: 4px;
+}
+.lightbox-caption { font-size: .95rem; opacity: .9; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}

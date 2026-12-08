@@ -455,3 +455,6 @@ a:hover { text-decoration-color: var(--cyan); }
 .next-steps ol { padding-left: 1.2rem; display: grid; gap: .5rem; margin-bottom: 1.25rem; }
 @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } .next-steps { position: static; } }
 .thanks-row { margin-top: 2rem; }
+
+/* Real screenshots keep their own shape (no cropping); placeholders stay 16:10 */
+.work-card .shot:not(.ph-wrap) img { aspect-ratio: auto; height: auto; }
