@@ -176,11 +176,6 @@ function folderTile(folder) {
   return el;
 }
 
-function addTile(onClick) {
-  return h('button', { class: 'tile tile-add', type: 'button', 'data-kind': 'add', 'data-fixed': '', onclick: onClick, 'aria-label': 'Add apps' },
-    h('span', { class: 'tile-util' }, icon('apps-add'), 'Add Apps'));
-}
-
 /* ---------- Home grid ---------- */
 
 export const grid = {
@@ -206,7 +201,7 @@ export function renderGrid(container, { onAdd }) {
   const home = store.home;
   const focusedKey = document.activeElement?.closest?.('.app-grid') === container ? keyOf(document.activeElement) : null;
   clear(container);
-  container.append(addTile(onAdd));
+  // No Add Apps tile: apps are added from Settings › Home screen
   for (const it of displayItems(home)) {
     let el;
     if (it.kind === 'app') el = appTile(it.id, { wide: home.wide.includes(it.id), pinned: home.pinned.includes(it.id) });
@@ -214,7 +209,7 @@ export function renderGrid(container, { onAdd }) {
     if (el) { el.dataset.key = it.id; container.append(el); }
   }
   if (focusedKey) {
-    const again = container.querySelector(`[data-key="${CSS.escape(focusedKey)}"]`) || container.querySelector('[data-kind="add"]');
+    const again = container.querySelector(`[data-key="${CSS.escape(focusedKey)}"]`) || container.querySelector('[data-key]');
     if (again) focus.set(again, { scroll: false });
   }
   setupDrag(container);
@@ -526,7 +521,7 @@ export function hideApp(id) {
     removeEverywhere(home, id);
     if (!home.hidden.includes(id)) home.hidden.push(id);
   });
-  toast(`${app.name} hidden. Show it again from Add Apps or Settings.`);
+  toast(`${app.name} hidden. Show it again from Settings › Home screen.`);
 }
 
 export function showApp(id) {

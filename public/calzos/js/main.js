@@ -61,6 +61,7 @@ async function boot() {
   network.start();
   startReminders();
   // The Home "On TV now" row needs listings; load them shortly after start-up (cached for 6 hours)
+  guide.load();   // cached listings for Home's "On TV now" row, before any refresh
   setTimeout(() => { const g = store.settings?.guide; if (g?.region && g.homeRow !== false) guide.refresh(); }, 2500);
 
   shell.go('home');

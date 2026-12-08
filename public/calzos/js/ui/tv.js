@@ -189,7 +189,7 @@ function maybeAskNotifications() {
 }
 
 /* ---------- Programme page ---------- */
-/** Other airings of the same title across the lineup (next ~30 h). */
+/** Other airings of the same title across the lineup (next 7 days). */
 function otherAirings(ch, p) {
   const out = [];
   for (const { c } of visibleChannels('all')) {

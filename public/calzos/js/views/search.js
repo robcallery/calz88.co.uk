@@ -53,7 +53,7 @@ export function searchView(shell) {
     const ch = p.channels.filter(c => match(c.name, c.group));
     if (ch.length) groups.push(['Live channels', ch.map(c => row('tv', c.name, c.url ? (c.note || 'Opens live web player') : 'Open in the TV guide', () => (c.url ? platform.openUrl(c.url, store.settings.web.openIn) : shell.go('live'))))]);
 
-    // Programmes in the TV listings (next ~30 hours)
+    // Programmes in the TV listings (the next 7 days)
     if (guide.data && q.length >= 2) {
       const hits = [];
       for (const { c } of visibleChannels('all')) {
@@ -62,11 +62,9 @@ export function searchView(shell) {
         for (const pr of guide.list(id)) if (pr.e > Date.now() && pr.t.toLowerCase().includes(q)) hits.push({ c, pr });
       }
       hits.sort((a, b) => a.pr.s - b.pr.s);
-      if (hits.length) groups.push(['On TV', hits.slice(0, 12).map(({ c, pr }) => row(onNow(pr) ? 'play' : 'tv', pr.t, `${onNow(pr) ? 'On now · ' : ''}${c.name} · ${whenText(pr)}`, () => openProgramme(c, pr)))]);
+      if (hits.length) groups.push(['On TV', hits.slice(0, 20).map(({ c, pr }) => row(onNow(pr) ? 'play' : 'tv', pr.t, `${onNow(pr) ? 'On now · ' : ''}${c.name} · ${whenText(pr)}`, () => openProgramme(c, pr)))]);
     }
 
-    const inputs = store.state.device.inputs.filter(i => match(i.name, i.label));
-    if (inputs.length) groups.push(['Inputs', inputs.map(i => row('input', i.label ? `${i.name}: ${i.label}` : i.name, 'Inputs', () => shell.go('inputs')))]);
 
     const st = SETTINGS_INDEX.filter(s => match(s.label, s.k));
     if (st.length) groups.push(['Settings', st.map(s => row('settings', s.label, 'Settings', () => shell.go('settings', { tab: s.tab })))]);

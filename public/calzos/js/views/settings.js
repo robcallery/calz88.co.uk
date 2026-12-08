@@ -185,6 +185,7 @@ export function settingsView(shell) {
           !slides.some(x => x.kind === 'info') ? btn('add-info', 'Add Today card', () => set(x => { x.hero.slides.push({ id: uid('sl'), kind: 'info', art: 'dunes', enabled: true, eyebrow: 'Today' }); }), { ic: 'calendar' }) : null,
           btn('restore-slides', 'Restore CalzOS slides', async () => { if (await confirm({ title: 'Restore the original slides?', text: 'Your own slides are removed.', confirmLabel: 'Restore' })) set(x => { x.hero.slides = defaultSlides(); }); }, { ic: 'refresh', kind: 'ghost' })) : null),
       sectionEl('Apps',
+        row('Add apps', 'Streaming services, website shortcuts and folders for Home.', btn('add-apps', 'Add apps', () => shell.go('addapps'), { ic: 'apps-add' })),
         row('Layout', 'Grid shows all your apps; a single row scrolls sideways.', seg('layout', [['grid', 'Grid'], ['row', 'Single row']], s.layout, v => set(x => { x.layout = v; }))),
         row('Tile size', 'Large is easiest to read from the sofa. Individual tiles can be made wide from their options.', seg('tile', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], s.tileSize, v => set(x => { x.tileSize = v; }))),
         row('Show app names', 'Adds the name under each tile all the time, not just when selected.', toggle('labels', s.showLabels, v => set(x => { x.showLabels = v; }), 'Show app names')),

@@ -8,7 +8,7 @@ import { h, icon, clear, uid, normaliseUrl, hostOf, timeAgo } from '../core/util
 import { store } from '../core/store.js';
 import { fmtTime } from '../core/format.js';
 import { platform } from '../platform/index.js';
-import { guide } from '../services/guide.js';
+import { guide, GUIDE_DAYS, tvDayStart } from '../services/guide.js';
 import { REGIONS, epgIdFor, defaultLineup, GUIDE_SOURCE, GUIDE_SOURCE_NAME, PACKAGES, packageLineup } from '../data/channels.js';
 import { dialog, menu, form, confirm, toast, sheet } from '../ui/layers.js';
 import { focus } from '../ui/focus.js';
@@ -17,17 +17,18 @@ import { visibleChannels, watch, openProgramme, progressBar, missingText as tvMi
 
 const HOUR_REM = 18;            // guide grid: 1 hour = 18rem
 const SLOT = 30 * 60e3;
-const SPAN = 24 * 3600e3;
+const MIN_TODAY = 12 * 3600e3;   // today's grid always shows at least 12 hours ahead
 
 const h24 = () => store.settings.clock.h24;
 const t = (ms) => fmtTime(new Date(ms), { h24: h24() });
 const day = (ms) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(ms));
-const isToday = (ms) => new Date(ms).toDateString() === new Date().toDateString();
 
 export function liveView(shell) {
   let root, head, body, viewSeg, statusEl;
   let tick = null;
   let pendingFocus = false;
+  let gridDay = 0;               // 0 = today … GUIDE_DAYS-1
+  let dayChanged = false;
 
   const gs = () => store.settings.guide;
   const lineup = () => store.profile().channels;
@@ -84,6 +85,7 @@ export function liveView(shell) {
     }
     const sc = body.querySelector('.epg');
     if (sc) {
+      if (dayChanged) { dayChanged = false; requestAnimationFrame(() => { sc.scrollLeft = 0; }); if (scrollTopKeep != null) sc.scrollTop = scrollTopKeep; return; }
       if (scrollKeep != null) sc.scrollLeft = scrollKeep;
       else requestAnimationFrame(() => { sc.scrollLeft = 0; });
       if (scrollTopKeep != null) sc.scrollTop = scrollTopKeep;
@@ -279,15 +281,37 @@ export function liveView(shell) {
   }
 
   /* Full guide grid */
+  /** Day picker for the guide grid: Today, Tomorrow, then the next 5 days. */
+  function dayLabel(k) {
+    if (k === 0) return 'Today';
+    if (k === 1) return 'Tomorrow';
+    return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric' }).format(new Date(tvDayStart(k)));
+  }
+  function dayRow() {
+    const lastDay = guide.data ? guide.data.to : 0;
+    return h('div', { class: 'guide-filter guide-days', role: 'group', 'aria-label': 'Guide day', 'data-nav-group': 'gdays' },
+      Array.from({ length: GUIDE_DAYS }, (_, k) => {
+        const has = tvDayStart(k) < lastDay;
+        return h('button', {
+          class: `pill-btn ${gridDay === k ? 'is-on' : ''}`, type: 'button', 'data-k': `gd-${k}`, 'aria-pressed': String(gridDay === k),
+          'aria-label': `${dayLabel(k)}${k > 1 ? ', ' + day(tvDayStart(k)) : ''}${has ? '' : ', no listings yet'}`,
+          onclick: () => { if (gridDay !== k) { gridDay = k; dayChanged = true; draw(); } }
+        }, dayLabel(k));
+      }));
+  }
+
   function gridView() {
     const now = Date.now();
-    const start = Math.floor(now / SLOT) * SLOT - SLOT;
-    const end = start + SPAN;
+    if (gridDay >= GUIDE_DAYS) gridDay = 0;
+    const today = gridDay === 0;
+    // Today runs from just before now; other days run 06:00 to 06:00 like printed listings
+    const start = today ? Math.floor(now / SLOT) * SLOT - SLOT : tvDayStart(gridDay);
+    const end = today ? Math.max(tvDayStart(1), start + MIN_TODAY) : tvDayStart(gridDay + 1);
     const rem = (ms) => ((ms - start) / 3600e3) * HOUR_REM;
     const region = gs().region;
     const width = rem(end);
 
-    const ruler = h('div', { class: 'epg-ruler' }, h('div', { class: 'epg-corner' }, isToday(now) ? 'Today' : day(now)));
+    const ruler = h('div', { class: 'epg-ruler' }, h('div', { class: 'epg-corner' }, today ? 'Today' : day(start)));
     const times = h('div', { class: 'epg-times', vars: { '--w': `${width}rem` } });
     for (let s = start; s < end; s += SLOT) {
       const d = new Date(s);
@@ -304,8 +328,9 @@ export function liveView(shell) {
       const track = h('div', { class: 'epg-track', vars: { '--w': `${width}rem` } });
       const progs = id ? guide.list(id).filter(p => p.e > start && p.s < end) : [];
       if (!progs.length) {
-        track.append(h('button', { class: 'epg-prog is-empty', type: 'button', 'data-k': `gp-${ch.id}-none`, onclick: () => watch(ch), vars: { '--x': `${rem(now)}rem`, '--pw': `${HOUR_REM * 4}rem` } },
-          h('span', { class: 'epg-title' }, missingText(id))));
+        const beyond = guide.data && start >= guide.data.to;
+        track.append(h('button', { class: 'epg-prog is-empty', type: 'button', 'data-k': `gp-${ch.id}-none`, onclick: () => watch(ch), vars: { '--x': `${today ? rem(now) : 0}rem`, '--pw': `${HOUR_REM * 4}rem` } },
+          h('span', { class: 'epg-title' }, beyond ? 'Listings for this day aren\'t out yet' : missingText(id))));
       }
       for (const p of progs) {
         const x = Math.max(0, rem(p.s));
@@ -327,9 +352,9 @@ export function liveView(shell) {
       rows.append(h('div', { class: 'epg-row' }, chBtn, track));
     });
 
-    const nowLine = h('div', { class: 'epg-nowline', 'aria-hidden': 'true', vars: { '--x': `${rem(now)}rem` } });
+    const nowLine = today ? h('div', { class: 'epg-nowline', 'aria-hidden': 'true', vars: { '--x': `${rem(now)}rem` } }) : null;
     const epg = h('div', { class: 'epg', 'data-nav-group': 'epg' }, h('div', { class: 'epg-inner', vars: { '--w': `${width}rem` } }, ruler, rows, nowLine));
-    return h('div', { class: 'epg-wrap' }, epg, h('div', { class: 'epg-foot' }, foot()));
+    return h('div', { class: 'epg-wrap' }, dayRow(), epg, h('div', { class: 'epg-foot' }, foot()));
   }
 
   function foot() {

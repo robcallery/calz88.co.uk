@@ -12,16 +12,16 @@ No frameworks, no build step, no dependencies, no backend, no tracking.
 
 | Area | What works today |
 |---|---|
-| **Sidebar** | Profile chip, then Home, Search, Live TV, Inputs, Saved, Add Apps and Settings. Remote-navigable; the current screen is highlighted with a white pill. |
+| **Sidebar** | Profile chip, then Home, Search, Live TV, Saved and Settings. Remote-navigable; the current screen is highlighted with a white pill. |
 | **Hero banner** | Multiple slides, dots, autoplay, Left/Right to change slide, OK runs the slide's button. Ships with CalzOS's own slides, never adverts. Users can switch it off, reorder or edit slides, add their own photos (uploaded or from a URL), add message slides, or add a live **Today** card (time, weather, next fixture, next calendar event). |
 | **Your Apps** | Brand-coloured tiles in a 3/4/5-column grid or a single row. Options (hold OK, right-click, Menu key or `O`): open, pin to front, move, wide tile, rename, custom tile image, add to folder, app info, hide. **Reorder Apps** button: OK picks up, arrows move, OK drops, Back cancels. Mouse drag-and-drop any time; touch drag in reorder mode. |
 | **Folders** | Create from an app's options or Add Apps; open, rename, ungroup, move apps in or out. |
 | **Website shortcuts** | Any website as a tile with its own name and colour; editable and deletable. |
 | **Search** | On-screen keyboard plus typing. Finds apps (on Home or not), TV programmes in the next ~30 hours, folders, saved links, channels, inputs and settings. |
 | **Live TV** (modelled on TV Launcher) | Four views: **Live Channels** (a card per channel with what's on now, programme artwork, time left and what's next), **Now & Next**, a full **Guide** grid for 24 hours, and a **Watchlist**. OK on a channel watches it live (BBC channels go straight to iPlayer); hold OK for the programme page, favourites, hide and channel options. **Programme pages** show artwork, details, other airings, Add to Watchlist, **Add every airing** (auto-add) and Add to calendar. **Favourites** get their own filter and the Home row; **hidden** channels stay in Channels to show again. **Reminders** pop up when Watchlist programmes start (and as system notifications if allowed) while CalzOS is open. Add **NOW, discovery+ and HBO Max** (TNT Sports) channel packages, all with listings. 18 TV regions. Search finds programmes in the listings. |
-| **Inputs** | HDMI 1–4, which can be renamed per TV ("Sky Q", "PS5"). Explains clearly that switching needs the launcher. |
+| **Inputs** | HDMI 1–4, renameable per TV. Not in the sidebar (switching needs the launcher); the screen is kept for the launcher build. |
 | **Saved** | Pinned apps and saved links (add, edit, open, delete, or turn a link into a Home tile). |
-| **Add Apps** | Catalogue of 25 services grouped by category, plus hidden apps, website shortcuts, new folder, and installed apps (launcher only). |
+| **Add Apps** | Opened from Settings › Home screen › Add apps (not in the sidebar or on Home). Catalogue of 25 services grouped by category, plus hidden apps, website shortcuts, new folder, and installed apps (launcher only). |
 | **Widgets** | Clock, weather (Open-Meteo), football fixtures and results (TheSportsDB, default Leeds United), calendar (local events) and network status. |
 | **Settings** | Theme (dark or light), accent colour, wallpapers (presets, your photo, an image URL or a solid colour, with a dim control), motion, remote hints, banner and slides, layout, tile size, app names, where websites open, hidden apps, clock format, widgets, profiles, this-TV and sync options, backup and import as JSON, reset, and About. |
 | **Profiles** | Unlimited local profiles, each with its own apps, layout, banner, widgets, look, shortcuts, saved links and calendar. A "Who's watching?" picker, plus first-run setup (or "Continue as Guest"). |

@@ -2,19 +2,56 @@
  * TV guide data.
  *
  * Default source: Sky's public TV guide, read directly by the TV. Only this
- * profile's channels are requested (in batches), for yesterday, today and
- * tomorrow: a few small requests rather than one big file.
+ * profile's channels are requested (in batches of 20, a few at a time), from
+ * yesterday to 7 days ahead.
  * Other sources: an XMLTV file (Freeview-EPG or your own), parsed in a
  * background worker. If Sky can't be reached, Freeview-EPG is tried instead.
- * The compact result (about the next 30 hours) is cached for quick opening.
+ * The compact result (today plus the next 6 days) is cached in IndexedDB for
+ * quick opening; it's too big for localStorage.
  */
 import { store } from '../core/store.js';
 import { GUIDE_SOURCE, SKY_GUIDE, epgIdFor, skySidFor } from '../data/channels.js';
 
 const KEY = 'calzos:cache:guide';
 const MAX_AGE = 3 * 3600e3;      // late schedule changes show up within a few hours
-const AHEAD = 30 * 3600e3;
 const BEHIND = 2 * 3600e3;
+export const GUIDE_DAYS = 7;     // today and the next 6 days
+export const DAY_START_HOUR = 6; // a TV day runs 06:00 to 06:00, like printed listings
+
+/** Local 06:00 on the day `offset` days from today (0 = today). */
+export function tvDayStart(offset = 0, at = Date.now()) {
+  const d = new Date(at);
+  if (d.getHours() < DAY_START_HOUR) d.setDate(d.getDate() - 1);   // 01:00 still belongs to last night
+  d.setDate(d.getDate() + offset);
+  d.setHours(DAY_START_HOUR, 0, 0, 0);
+  return d.getTime();
+}
+const horizon = () => tvDayStart(GUIDE_DAYS);
+
+/* Tiny IndexedDB key-value store for the listings cache */
+const idb = {
+  db: null,
+  open() {
+    if (this.db) return this.db;
+    this.db = new Promise((res, rej) => {
+      if (!('indexedDB' in self)) return rej(new Error('IndexedDB unavailable'));
+      const r = indexedDB.open('calzos-cache', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    this.db.catch(() => { this.db = null; });
+    return this.db;
+  },
+  async get(k) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  },
+  async set(k, v) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+  }
+};
 
 export const guide = {
   status: 'idle', error: null, data: null, busy: false,
@@ -34,9 +71,21 @@ export const guide = {
     return [...new Set((store.profile()?.channels || []).map(c => epgIdFor(c, region)).filter(Boolean))].sort();
   },
 
+  /** Read the cache once. Safe to call often; resolves when the cache has been read. */
   load() {
-    if (this.data) return;
-    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c?.progs) { this.data = c; this.status = 'ok'; } } catch { /* ignore */ }
+    if (this.data) return Promise.resolve();
+    if (!this.loading) {
+      // The old 30-hour cache lived in localStorage: use it once, then free the space
+      try {
+        const old = JSON.parse(localStorage.getItem(KEY) || 'null');
+        localStorage.removeItem(KEY);
+        if (old?.progs) { this.data = old; this.status = 'ok'; }
+      } catch { /* ignore */ }
+      this.loading = idb.get(KEY).then(c => {
+        if (c?.progs && !this.data) { this.data = c; this.status = 'ok'; this.emit(); }
+      }).catch(() => { /* no cache: listings load from the network */ });
+    }
+    return this.loading;
   },
 
   covers(ids) {
@@ -47,11 +96,12 @@ export const guide = {
 
   fresh() {
     const d = this.data;
-    return d && Date.now() - d.fetchedAt < MAX_AGE && d.to - Date.now() > 12 * 3600e3;
+    // Refresh every few hours, and once a day so the 7th day appears
+    return d && Date.now() - d.fetchedAt < MAX_AGE && d.to >= horizon();
   },
 
   async refresh(force = false) {
-    this.load();
+    await this.load();
     const ids = this.wantedIds();
     if (!force && this.covers(ids) && this.fresh() && this.hasArtwork()) { this.status = 'ok'; this.emit(); return; }
     if (this.busy) return;
@@ -59,7 +109,7 @@ export const guide = {
     this.busy = true;
     if (!this.data || !this.covers(ids)) this.status = 'loading';
     this.emit();
-    const from = Date.now() - BEHIND, to = Date.now() + AHEAD;
+    const from = Math.min(Date.now() - BEHIND, tvDayStart(0)), to = horizon();
     try {
       let src = this.sourceUrl();
       let r = src === 'sky' ? await fetchSky(ids, from, to) : await runWorker({ url: src, ids, from, to });
@@ -71,7 +121,7 @@ export const guide = {
       if (!r.ok) throw new Error(r.error);
       this.data = { source: this.sourceUrl(), loadedFrom: src, ids, from, to, fetchedAt: r.fetchedAt, channels: r.channels, progs: r.progs };
       this.status = 'ok'; this.error = null; this.stale = false;
-      try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch { /* storage full: keep in memory */ }
+      idb.set(KEY, this.data).catch(() => { /* no IndexedDB: keep in memory */ });
     } catch (e) {
       this.error = e.message || 'Listings unavailable';
       this.stale = !!this.data;
@@ -115,15 +165,32 @@ async function getJSON(url) {
   } finally { clearTimeout(t); }
 }
 
+/** Run fn over items, at most `n` at a time. Results are like Promise.allSettled's. */
+async function pool(items, n, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      try { out[i] = { status: 'fulfilled', value: await fn(items[i]) }; } catch (reason) { out[i] = { status: 'rejected', reason }; }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
+  return out;
+}
+
 async function fetchSky(ids, from, to) {
   try {
     const bySid = new Map();
     for (const id of ids) { const sid = skySidFor(id); if (sid) (bySid.get(sid) || bySid.set(sid, []).get(sid)).push(id); }
     const sids = [...bySid.keys()];
-    const days = [new Date(from - 24 * 3600e3), new Date(from), new Date(Date.now()), new Date(Date.now() + 24 * 3600e3)].map(ymd).filter((v, i, a) => a.indexOf(v) === i);
+    // Sky's schedule days are UTC dates: cover every one from the day before `from` to `to`
+    const days = [];
+    for (let d = from - 6 * 3600e3; d < to; d += 24 * 3600e3) days.push(ymd(new Date(d)));
+    days.push(ymd(new Date(to)));
     const jobs = [];
-    for (const day of days) for (let i = 0; i < sids.length; i += BATCH) jobs.push(`${SKY_GUIDE}/schedule/${day}/${sids.slice(i, i + BATCH).join(',')}`);
-    const results = await Promise.allSettled(jobs.map(getJSON));
+    for (const day of [...new Set(days)]) for (let i = 0; i < sids.length; i += BATCH) jobs.push(`${SKY_GUIDE}/schedule/${day}/${sids.slice(i, i + BATCH).join(',')}`);
+    const results = await pool(jobs, 6, getJSON);
     if (jobs.length && results.every(r => r.status === 'rejected')) {
       const e = results[0].reason;
       return { ok: false, error: e?.name === 'AbortError' ? 'Sky guide timed out' : e instanceof TypeError ? 'Couldn\'t reach the Sky guide' : (e?.message || 'Sky guide error') };
